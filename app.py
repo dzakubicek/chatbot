@@ -2,6 +2,9 @@ import os
 import gradio as gr
 import anthropic
 
+from pathlib import Path
+SYSTEM = (Path(__file__).parent / "clinic_info.md").read_text(encoding="utf-8")
+
 client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
 MODEL = "claude-haiku-5-5"
 SYSTEM = open("clinic_info.md", encoding="utf-8").read()
@@ -19,6 +22,7 @@ def to_text(content):
 
 
 def chat(message, history):
+    message = to_text(message)[:1000]  # Limit message length to 1000 characters
     messages = []
     for m in history[-10:]:
         text = to_text(m["content"]).strip()
@@ -34,7 +38,7 @@ def chat(message, history):
     reply = ""
     try:
         with client.messages.stream(
-            model=MODEL, max_tokens=400, system=SYSTEM, messages=messages
+            model=MODEL, max_tokens=600, system=SYSTEM, messages=messages
         ) as stream:
             for text in stream.text_stream:
                 reply += text
